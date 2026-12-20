@@ -1,6 +1,9 @@
 # Per-user plugin settings (vault names); never part of the plugin itself.
 data.json
 
+# Local Obsidian setup of the sample vaults (plugin copy, settings, window layout).
+/test-vaults/*/.obsidian/
+
 # Local work files that are not committed.
 /.local/
 

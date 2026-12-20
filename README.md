@@ -96,7 +96,7 @@ If it still does not open, please [open an issue](https://github.com/tuckn/obsid
 node --test
 ```
 
-The tests use stubs for Obsidian and its built-in CodeMirror modules. If you change how links open or look, also check the following in Obsidian.
+The tests use stubs for Obsidian and its built-in CodeMirror modules. If you change how links open or look, also check it in Obsidian. `test-vaults/` has two sample vaults, `main-vault` and `image-vault`, with made-up notes and drawn pictures. Open both folders as vaults, put `main.js`, `manifest.json` and `styles.css` from your working copy in each, and add the prefixes shown in [Getting started](#getting-started). Their `.obsidian` folders are not tracked by Git. Then check the following.
 
 - Links with and without an alias open in both Reading view and Live Preview.
 - The ↗ stays in the right place while you edit, and the vault name appears on hover.
