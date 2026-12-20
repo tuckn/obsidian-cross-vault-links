@@ -7,13 +7,16 @@ class PluginStub {
   constructor(app, data) {
     this.app = app;
     this.data = data;
+    this.cleanups = [];
   }
   async loadData() { return this.data; }
   async saveData(data) { this.data = structuredClone(data); }
   addSettingTab(tab) { this.tab = tab; }
   registerMarkdownPostProcessor(processor) { this.process = processor; }
   registerEditorExtension(extension) { this.editor = extension; }
-  register(callback) { this.unload = callback; }
+  register(callback) { this.cleanups.push(callback); }
+  registerEvent(ref) { this.register(() => ref.off()); }
+  unload() { for (const cleanup of this.cleanups.splice(0).reverse()) cleanup(); }
 }
 
 class SettingStub {
@@ -75,7 +78,45 @@ const settings = {
   ],
 };
 
-async function load(t, data = settings, local = [], editorAvailable = true) {
+function propertyUI() {
+  const links = [];
+  const leaves = [];
+  const events = new Map();
+  const ui = {
+    links, leaves, events,
+    body: {
+      querySelectorAll: (selector) => links.filter((link) => link.matches(selector)),
+    },
+    Observer: class {
+      constructor(callback) { this.notify = callback; }
+      observe(node, options) {
+        assert.equal(node, ui.win?.document?.body ?? ui.win?.document ?? ui.body);
+        assert.equal(ui.observer, undefined);
+        ui.observer = this;
+        this.options = options;
+      }
+      disconnect() { this.disconnected = true; }
+    },
+    workspace: {
+      on(event, callback) {
+        events.set(event, callback);
+        return { off: () => events.delete(event) };
+      },
+      iterateAllLeaves(callback) { leaves.forEach(callback); },
+      getActiveFile() { return ui.activeFile; },
+    },
+  };
+  return ui;
+}
+
+function popout() {
+  const ui = propertyUI();
+  ui.win = { MutationObserver: ui.Observer };
+  ui.win.document = { body: ui.body, defaultView: ui.win };
+  return ui;
+}
+
+async function load(t, data = settings, local = [], editorAvailable = true, ui = propertyUI()) {
   const calls = [];
   const opened = [];
   const lookups = [];
@@ -83,7 +124,7 @@ async function load(t, data = settings, local = [], editorAvailable = true) {
     calls.push({ self: this, args });
     return Promise.resolve("original");
   };
-  const workspace = { openLinkText: original };
+  const workspace = { ...ui.workspace, openLinkText: original };
   const metadataCache = {
     getFirstLinkpathDest(path, source) {
       lookups.push([path, source]);
@@ -91,8 +132,14 @@ async function load(t, data = settings, local = [], editorAvailable = true) {
     },
   };
 
-  global.window = { open: (url) => opened.push(url) };
-  t.after(() => { delete global.window; });
+  global.document = { body: ui.body };
+  global.window = { document: global.document, open: (url) => opened.push(url) };
+  global.MutationObserver = ui.Observer;
+  t.after(() => {
+    delete global.MutationObserver;
+    delete global.document;
+    delete global.window;
+  });
   const originalLoad = Module._load;
   Module._load = function (request, ...rest) {
     if (request === "obsidian") return obsidianStub;
@@ -246,9 +293,14 @@ function anchor(attrs) {
   const classes = new Set(["internal-link", "is-unresolved"]);
   return {
     classes, attrs,
-    classList: { add: (name) => classes.add(name) },
+    classList: {
+      add: (name) => classes.add(name),
+      contains: (name) => classes.has(name),
+      remove: (name) => classes.delete(name),
+    },
     getAttribute: (key) => attrs[key] ?? null,
     setAttribute: (key, value) => { attrs[key] = value; },
+    removeAttribute: (key) => { delete attrs[key]; },
   };
 }
 
@@ -274,6 +326,273 @@ test("reading view decorates configured links with vault and hover title only", 
     assert.equal(link.attrs.title, undefined);
     assert.equal(link.attrs["data-cross-vault"], undefined);
   }
+});
+
+function propertyLink(text, container = null) {
+  const link = anchor({ "data-href": text });
+  return Object.assign(link, {
+    nodeType: 1,
+    inProperties: true,
+    matches(selector) {
+      if (!this.inProperties) return false;
+      assert.equal(selector, ".metadata-container .internal-link[data-href]");
+      return this.classes.has("internal-link") && this.getAttribute("data-href") !== null;
+    },
+    closest(selector) {
+      assert.equal(selector, ".workspace-leaf-content");
+      return container;
+    },
+    querySelectorAll: () => [],
+  });
+}
+
+test("property links use their own leaf or the active file and the same local resolution rules", async (t) => {
+  const ui = propertyUI();
+  const containerEl = {};
+  ui.leaves.push({ view: { containerEl, file: { path: "other-pane.md" } } });
+  ui.activeFile = { path: "active.md" };
+  const pill = propertyLink("IMG:folder/photo.jpg#details", containerEl);
+  pill.classes.add("multi-select-pill-content");
+  const sidebar = propertyLink("notes:Plan");
+  sidebar.classes.add("metadata-link-inner");
+  const ignored = ["img:local.jpg", "img:#empty", "plain", "other:Plan"].map((text) => propertyLink(text));
+  ui.links.push(pill, sidebar, ...ignored);
+  const { lookups } = await load(t, settings, ["img:local.jpg"], true, ui);
+  assert.deepEqual(lookups.slice(0, 2), [["IMG:folder/photo.jpg", "other-pane.md"], ["notes:Plan", "active.md"]]);
+  for (const [link, vault] of [[pill, "image-vault"], [sidebar, "main-vault"]]) {
+    assert.ok(link.classes.has("cross-vault-link"));
+    assert.ok(link.classes.has("is-unresolved"));
+    assert.equal(link.attrs["data-cross-vault"], vault);
+    assert.equal(link.attrs.title, "Vault: " + vault);
+  }
+  for (const link of ignored) assert.equal(link.classes.has("cross-vault-link"), false);
+});
+
+test("the observer handles new pills, inserted subtrees and reused data-href values only in properties", async (t) => {
+  const ui = propertyUI();
+  const { lookups } = await load(t, settings, [], true, ui);
+  const { observer } = ui;
+  assert.deepEqual(observer.options, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ["data-href"],
+  });
+  const pill = propertyLink("img:photo.jpg");
+  const nested = propertyLink("notes:Project");
+  const outside = propertyLink("img:outside");
+  outside.inProperties = false;
+  const group = { nodeType: 1, childElementCount: 1, matches: () => false, querySelectorAll: () => [nested] };
+  observer.notify([{ type: "childList", addedNodes: [{ nodeType: 3 }, pill, group, outside] }]);
+  assert.equal(pill.attrs.title, "Vault: image-vault");
+  assert.equal(nested.attrs.title, "Vault: main-vault");
+  assert.equal(outside.attrs.title, undefined);
+  assert.equal(lookups.length, 2);
+
+  const changed = () => observer.notify([{ type: "attributes", target: pill }]);
+  pill.attrs["data-href"] = "notes:Other";
+  pill.attrs.title = "Other note";
+  changed();
+  assert.equal(pill.attrs.title, "Vault: main-vault");
+  pill.attrs["data-href"] = "ordinary";
+  changed();
+  assert.equal(pill.attrs.title, "Other note");
+  assert.equal(pill.classes.has("cross-vault-link"), false);
+  pill.attrs["data-href"] = "img:again";
+  changed();
+  delete pill.attrs["data-href"];
+  changed();
+  assert.equal(pill.attrs["data-cross-vault"], undefined);
+  assert.equal(pill.classes.has("cross-vault-link"), false);
+});
+
+test("layout and file changes rescan properties, and unload restores titles and stops watching", async (t) => {
+  const ui = propertyUI();
+  const local = [];
+  const { plugin, lookups } = await load(t, settings, local, true, ui);
+  const link = propertyLink("notes:Plan");
+  link.attrs.title = "Original";
+  ui.links.push(link);
+  ui.events.get("layout-change")();
+  assert.equal(link.attrs.title, "Vault: main-vault");
+  const writes = t.mock.method(link, "setAttribute");
+  ui.events.get("layout-change")();
+  assert.equal(writes.mock.callCount(), 0);
+  local.push("notes:Plan");
+  ui.activeFile = { path: "new.md" };
+  ui.events.get("file-open")(ui.activeFile);
+  assert.deepEqual(lookups.at(-1), ["notes:Plan", "new.md"]);
+  assert.equal(link.attrs.title, "Original");
+  local.pop();
+  ui.events.get("file-open")();
+  assert.equal(link.attrs.title, "Vault: main-vault");
+  plugin.unload();
+  assert.equal(ui.observer.disconnected, true);
+  assert.equal(ui.events.size, 0);
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  assert.deepEqual(link.attrs, { "data-href": "notes:Plan", title: "Original" });
+});
+
+test("unload restores detached properties in the main window and popouts", async (t) => {
+  const ui = propertyUI();
+  const popup = popout();
+  ui.workspace.floatingSplit = { children: [popup] };
+  const text = propertyLink("notes:Project");
+  text.attrs.title = "Original title";
+  const pill = propertyLink("img:photo.jpg");
+  ui.links.push(text);
+  popup.links.push(pill);
+  const { plugin } = await load(t, settings, [], true, ui);
+  assert.equal(text.attrs.title, "Vault: main-vault");
+  assert.equal(pill.attrs.title, "Vault: image-vault");
+  ui.links.pop();
+  popup.links.pop();
+  plugin.unload();
+  assert.equal(text.classes.has("cross-vault-link"), false);
+  assert.equal(pill.classes.has("cross-vault-link"), false);
+  assert.deepEqual(text.attrs, { "data-href": "notes:Project", title: "Original title" });
+  assert.deepEqual(pill.attrs, { "data-href": "img:photo.jpg" });
+});
+
+test("settings clear detached links and reattachment uses the current mapping", async (t) => {
+  const ui = propertyUI();
+  const link = propertyLink("img:photo.jpg");
+  ui.links.push(link);
+  const { plugin } = await load(t, settings, [], true, ui);
+  plugin.tab.display();
+  const row = plugin.tab.containerEl.rows[1];
+  ui.links.pop();
+  await row.fields[1].change("archive");
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  assert.deepEqual(link.attrs, { "data-href": "img:photo.jpg" });
+  ui.links.push(link);
+  ui.observer.notify([{ type: "childList", addedNodes: [link] }]);
+  assert.equal(link.attrs.title, "Vault: archive");
+  assert.equal(link.attrs["data-cross-vault"], "archive");
+  ui.links.pop();
+  link.attrs.title = "New native title";
+  await row.click();
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  assert.deepEqual(link.attrs, { "data-href": "img:photo.jpg", title: "New native title" });
+});
+
+test("a moved link is restored by its new window, even if its sidebar tab is hidden", async (t) => {
+  const ui = propertyUI();
+  const popup = popout();
+  ui.workspace.floatingSplit = { children: [popup] };
+  const link = propertyLink("img:moved.jpg");
+  link.attrs.title = "Before move";
+  popup.links.push(link);
+  const { plugin } = await load(t, settings, [], true, ui);
+  ui.links.push(popup.links.pop());
+  ui.observer.notify([{ type: "childList", addedNodes: [link] }]);
+  ui.events.get("window-close")(popup, popup.win);
+  assert.equal(link.attrs.title, "Vault: image-vault");
+  ui.links.pop();
+  plugin.unload();
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  assert.deepEqual(link.attrs, { "data-href": "img:moved.jpg", title: "Before move" });
+});
+
+test("existing popouts share settings refresh and cleanup with the main window", async (t) => {
+  const ui = propertyUI();
+  const first = popout();
+  const second = popout();
+  ui.workspace.floatingSplit = { children: [{ win: first.win }, { win: second.win }] };
+  const windows = [ui, first, second];
+  for (const pane of windows) {
+    const link = propertyLink("img:photo.jpg");
+    link.attrs.title = "Original";
+    pane.links.push(link);
+  }
+  const { plugin } = await load(t, settings, [], true, ui);
+  for (const pane of windows) {
+    assert.ok(pane.observer instanceof pane.Observer);
+    assert.equal(pane.links[0].attrs.title, "Vault: image-vault");
+  }
+  plugin.tab.display();
+  await plugin.tab.containerEl.rows[1].fields[1].change("archive");
+  for (const pane of windows) assert.equal(pane.links[0].attrs["data-cross-vault"], "archive");
+  plugin.unload();
+  for (const pane of windows) {
+    assert.equal(pane.observer.disconnected, true);
+    assert.equal(pane.links[0].classes.has("cross-vault-link"), false);
+    assert.deepEqual(pane.links[0].attrs, { "data-href": "img:photo.jpg", title: "Original" });
+  }
+  assert.equal(ui.events.size, 0);
+});
+
+test("opening and closing a popout starts and stops only its own property observer", async (t) => {
+  const ui = propertyUI();
+  const { plugin } = await load(t, settings, [], true, ui);
+  const popup = popout();
+  const container = { win: popup.win };
+  const existing = propertyLink("notes:Project");
+  popup.links.push(existing);
+  ui.events.get("window-open")(container, popup.win);
+  ui.events.get("window-open")(container, popup.win);
+  assert.equal(existing.attrs.title, "Vault: main-vault");
+  const added = propertyLink("img:photo.jpg");
+  popup.links.push(added);
+  popup.observer.notify([{ type: "childList", addedNodes: [added] }]);
+  assert.equal(added.attrs.title, "Vault: image-vault");
+  added.attrs["data-href"] = "notes:Changed";
+  ui.events.get("file-open")();
+  assert.equal(added.attrs.title, "Vault: main-vault");
+
+  popup.win.document = null;
+  ui.events.get("window-close")(container, popup.win);
+  assert.equal(popup.observer.disconnected, true);
+  assert.equal(existing.attrs.title, undefined);
+  assert.equal(added.classes.has("cross-vault-link"), false);
+  const scans = t.mock.method(popup.body, "querySelectorAll");
+  const main = propertyLink("img:main.jpg");
+  ui.links.push(main);
+  ui.events.get("layout-change")();
+  assert.equal(main.attrs.title, "Vault: image-vault");
+  plugin.tab.display();
+  await plugin.tab.containerEl.rows[1].click();
+  assert.equal(main.attrs.title, undefined);
+  plugin.unload();
+  assert.equal(scans.mock.callCount(), 0);
+});
+
+test("a popout opened before its body exists is watched as the body is inserted", async (t) => {
+  const ui = propertyUI();
+  const { plugin } = await load(t, settings, [], true, ui);
+  const popup = popout();
+  const doc = popup.win.document;
+  doc.body = null;
+  doc.querySelectorAll = (selector) => doc.body?.querySelectorAll(selector) ?? [];
+  ui.events.get("window-open")({ win: popup.win }, popup.win);
+  const link = propertyLink("img:new.jpg");
+  popup.links.push(link);
+  doc.body = { ...popup.body, nodeType: 1, childElementCount: 1, matches: () => false };
+  popup.observer.notify([{ type: "childList", addedNodes: [doc.body] }]);
+  assert.equal(link.attrs.title, "Vault: image-vault");
+  plugin.tab.display();
+  await plugin.tab.containerEl.rows[1].click();
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  plugin.unload();
+  assert.equal(popup.observer.disconnected, true);
+});
+
+test("adding, retargeting and deleting a prefix updates existing properties immediately", async (t) => {
+  const ui = propertyUI();
+  const link = propertyLink("pic:photo.jpg");
+  ui.links.push(link);
+  const { plugin } = await load(t, null, [], true, ui);
+  const { tab } = plugin;
+  tab.display();
+  await tab.containerEl.rows.at(-1).click();
+  const row = tab.containerEl.rows[1];
+  await row.fields[0].change("pic");
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  await row.fields[1].change("image-vault");
+  assert.equal(link.attrs.title, "Vault: image-vault");
+  await row.fields[1].change("archive");
+  assert.equal(link.attrs["data-cross-vault"], "archive");
+  assert.equal(link.attrs.title, "Vault: archive");
+  await row.click();
+  assert.equal(link.classes.has("cross-vault-link"), false);
+  assert.deepEqual(link.attrs, { "data-href": "pic:photo.jpg" });
 });
 
 function editorView(text, live = true, from = 0) {

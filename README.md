@@ -46,7 +46,7 @@ The plugin removes whitespace and the reserved characters `: # ^ | [ ] / \` from
 - Write `[[prefix:name]]`. A link that already resolves locally always opens normally. Obsidian also handles names without a configured prefix or without a target, so *Create file* and Shift+Enter in the quick switcher still work for ordinary names.
 - For a matching link, the plugin opens `obsidian://open?vault=<vault>&file=<name>`. The receiving vault looks up the file by name. For instance, `[[img:archive/photo.jpg#Details|caption]]` sends `photo.jpg#Details` and displays *caption*. Block references such as `[[notes:Plan#^next]]` work the same way. Use unique file names within the receiving vault.
 - The request opens an existing file. A missing target is reported by the receiving vault. No note is created in either vault by the cross-vault request.
-- In Reading view and Live Preview, look for a normal link color and a small ↗. Hover over the link to see the destination vault name. The marker identifies a configured prefix and cannot confirm the file exists. After changing settings, reopen the note to refresh any stale markers.
+- In Reading view, Live Preview and the properties at the top of a note or in the Properties sidebar, look for a normal link color and a small ↗. Hover over the link to see the destination vault name. The marker identifies a configured prefix and cannot confirm the file exists. Property links refresh when you edit the mappings. Reopen the note if a marker in the body is stale.
 
 ## Limitations
 
