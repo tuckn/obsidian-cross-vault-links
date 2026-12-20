@@ -1,0 +1,9 @@
+# Per-user plugin settings (vault names); never part of the plugin itself.
+data.json
+
+# Local work files that are not committed.
+/.local/
+
+node_modules/
+.DS_Store
+Thumbs.db

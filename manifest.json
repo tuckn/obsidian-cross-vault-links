@@ -1,0 +1,10 @@
+{
+  "id": "cross-vault-links",
+  "name": "Cross-Vault Links",
+  "version": "0.2.0",
+  "minAppVersion": "1.6.0",
+  "description": "Open an unresolved WikiLink in another vault instead of creating an empty note.",
+  "author": "Tuckn",
+  "authorUrl": "https://github.com/tuckn",
+  "isDesktopOnly": false
+}

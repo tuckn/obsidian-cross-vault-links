@@ -1,0 +1,10 @@
+{
+  "name": "obsidian-cross-vault-links",
+  "version": "0.2.0",
+  "description": "Obsidian plugin: open an unresolved WikiLink in another vault instead of creating an empty note.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
