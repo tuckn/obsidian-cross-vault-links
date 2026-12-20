@@ -8,6 +8,8 @@
 - Renamed the plugin id from `tkn-cross-vault-links` to `cross-vault-links` and the display name from "Tkn Cross-Vault Links" to "Cross-Vault Links". Existing installs keep working under the old folder name; to switch, install the new id and remove the old folder.
 - Added a settings tab for the routes (vault name and extensions). `data.json` keeps the same shape, so settings written by hand for 0.1.0 are read as they are.
 - A route whose vault name is empty no longer matches anything; extensions are normalized (leading dot removed, lower case) when loaded and when edited.
+- The other vault is now asked for the file name only (`[[images/photo.jpg#heading]]` → `photo.jpg#heading`), so the link resolves even when the folders differ between the vaults. 0.1.0 passed the link as written, which failed when the note had moved to another folder.
+- Documented that a route without extensions also catches note creation from an unresolved name (context menu *Create file*, Shift+Enter in the quick switcher), since Obsidian opens those through the same method.
 - Added tests (`node --test`), a release workflow that attaches `main.js` and `manifest.json` to a draft release, `versions.json`, this changelog, the README and the MIT license.
 
 ## 0.1.0 - 2026-12-17

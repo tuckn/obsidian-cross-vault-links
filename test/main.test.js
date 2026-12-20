@@ -53,7 +53,7 @@ Module._load = function (request, ...rest) {
   return originalLoad.call(this, request, ...rest);
 };
 const CrossVaultLinks = require(path.join(__dirname, "..", "main.js"));
-const { parseExtensions, normalizeRoutes, chooseRoute, buildUrl } = CrossVaultLinks;
+const { parseExtensions, normalizeRoutes, chooseRoute, targetName, buildUrl } = CrossVaultLinks;
 
 /** A fake app whose vault holds the given file names, with a recording `openLinkText`. */
 function fakeApp(existingFiles) {
@@ -124,6 +124,14 @@ test("chooseRoute ignores a route without a vault name", () => {
   assert.equal(chooseRoute([{ vault: "" }, { vault: "   " }], "note"), null);
 });
 
+test("targetName keeps the file name and the subpath, drops the folders and the alias", () => {
+  assert.equal(targetName("photo.jpg"), "photo.jpg");
+  assert.equal(targetName("images/2026/photo.jpg"), "photo.jpg");
+  assert.equal(targetName("images/photo.jpg#heading|shown text"), "photo.jpg#heading");
+  assert.equal(targetName("note#^block-id"), "note#^block-id");
+  assert.equal(targetName(" spaced name "), "spaced name");
+});
+
 test("buildUrl encodes the vault and the link and carries the pane type", () => {
   assert.equal(
     buildUrl("my vault", "2026/photo 1.jpg", undefined),
@@ -164,11 +172,11 @@ test("an unresolved link with no matching route is left to Obsidian (which creat
   });
 });
 
-test("the heading and alias parts of the link do not affect the lookup", async () => {
+test("the folder, heading and alias parts of the link do not affect the lookup; the heading is kept", async () => {
   await captureWindowOpen(async (opened) => {
     const { app } = await loadedPlugin({ routes: [{ vault: "images", extensions: ["jpg"] }] });
-    await app.workspace.openLinkText("photo.jpg#section|alias", "");
-    assert.deepEqual(opened, ["obsidian://open?vault=images&file=photo.jpg%23section%7Calias"]);
+    await app.workspace.openLinkText("images/photo.jpg#section|alias", "");
+    assert.deepEqual(opened, ["obsidian://open?vault=images&file=photo.jpg%23section"]);
   });
 });
 

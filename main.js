@@ -46,6 +46,18 @@ function chooseRoute(routes, linkpath) {
   return routes.find(matches) || null;
 }
 
+/**
+ * `folder/photo.jpg#heading|alias` → `photo.jpg#heading`. The other vault is asked for a name, not a
+ * path (its folders may differ), and the heading or block reference is kept.
+ */
+function targetName(linktext) {
+  const text = String(linktext).split("|")[0];
+  const hash = text.indexOf("#");
+  const path = (hash === -1 ? text : text.slice(0, hash)).trim();
+  const subpath = hash === -1 ? "" : text.slice(hash);
+  return path.split("/").pop() + subpath;
+}
+
 /** newLeaf is what Obsidian passes for Ctrl/Cmd+click: true, "tab", "split" or "window". */
 function buildUrl(vault, linktext, newLeaf) {
   const url = `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(linktext)}`;
@@ -84,7 +96,7 @@ class CrossVaultLinks extends Plugin {
     if (!linkpath || this.app.metadataCache.getFirstLinkpathDest(linkpath, sourcePath)) return false;
     const route = chooseRoute(this.settings.routes, linkpath);
     if (!route) return false;
-    window.open(buildUrl(route.vault, linktext, newLeaf));
+    window.open(buildUrl(route.vault, targetName(linktext), newLeaf));
     return true;
   }
 }
@@ -136,7 +148,11 @@ class CrossVaultLinksSettingTab extends PluginSettingTab {
             .setIcon("trash")
             .setTooltip("Remove this route")
             .onClick(async () => {
-              routes.splice(index, 1);
+              // Look the route up again: `index` is stale once another route was removed before this
+              // tab was redrawn (two clicks before the first save finished).
+              const current = routes.indexOf(route);
+              if (current === -1) return;
+              routes.splice(current, 1);
               await save();
               this.display();
             }),
@@ -161,4 +177,5 @@ module.exports = CrossVaultLinks;
 module.exports.parseExtensions = parseExtensions;
 module.exports.normalizeRoutes = normalizeRoutes;
 module.exports.chooseRoute = chooseRoute;
+module.exports.targetName = targetName;
 module.exports.buildUrl = buildUrl;

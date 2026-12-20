@@ -71,7 +71,8 @@ In the image vault, send everything that is not there back to the main vault:
 ## Limitations
 
 - Backlinks, the graph view, and link auto-completion do not work across vaults. The link is still unresolved in the vault that holds it; this plugin only changes what a click does.
-- File names must be unique across the vaults, since the other vault is asked for a name, not a path.
+- File names must be unique across the vaults, since the other vault is asked for a name, not a path: `[[images/photo.jpg#heading]]` is sent as `photo.jpg#heading`, so the folders may differ between the vaults.
+- Obsidian uses the same method for a click on a link and for creating a note from an unresolved name (*Create file* in a link's context menu, Shift+Enter in the quick switcher). A route without extensions therefore sends those to the other vault too. To create a note in this vault while such a route is set, use the *Create new note* command or the file explorer.
 - The other vault opens in its own window (that is how `obsidian://open` works).
 - Not verified on mobile yet. The plugin loads there, but whether `obsidian://` opens the other vault on iOS and Android has not been checked.
 
