@@ -1,5 +1,4 @@
 ---
-title: Day trip to the lake
 tags:
   - outing
 status: Completed

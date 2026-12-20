@@ -8,7 +8,7 @@
 - Update existing links such as `[[photo.jpg]]` to `[[img:photo.jpg]]` by hand. Plain names and unknown prefixes now stay with Obsidian, including *Create file* and Shift+Enter in the quick switcher. Prefixes work for any file name and match regardless of case.
 - Whitespace and reserved characters (`: # ^ | [ ] / \`) are removed from prefixes when settings are loaded or edited.
 - Added a ↗ marker, normal link color and a vault name on hover in Reading view, in note and sidebar properties, and experimentally in Live Preview. Manual installs now need `styles.css`, included in the release assets.
-- Rewrote the README for first-time users: it now opens with examples, explains what BRAT is, and has a section for links that do not open. Added a Japanese version, `README_ja.md`. The steps for moving from the old settings are only in this changelog.
+- Rewrote the README for first-time users: it now opens with screenshots and examples, explains what BRAT is, and has a section for links that do not open. Added a Japanese version, `README_ja.md`. The steps for moving from the old settings are only in this changelog.
 - Added two sample vaults in `test-vaults/` for trying the plugin and taking screenshots. The notes are made up and the pictures are drawn; they are not part of a release.
 - Prepared for Obsidian's community plugin directory: the description no longer contains link syntax, and two findings of the official lint rules in `main.js` are fixed without changing behavior.
 - Release files now come with a signed build attestation, so you can check that they were built from this repository (`gh attestation verify main.js --repo tuckn/obsidian-cross-vault-links`).

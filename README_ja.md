@@ -6,6 +6,8 @@
 
 Obsidianの通常のWikiLinkは、1つのVaultの中でしか使えません。別のVaultにあるノートの名前を書いてクリックすると、今のVaultに空のノートができてしまいます。このプラグインを使うと、画像、仕事、資料などでVaultを分けたまま、短いリンクで行き来できます。
 
+![main-vaultのノート。プロパティと本文にある、別のVaultへのリンクに小さな矢印が付いている。](images/main-vault-ja.png)
+
 ## 使用例
 
 `main-vault` でノートを書き、写真は `image-vault` に置いているとします。接頭辞 `img` に `image-vault` を割り当てると、次のように動きます。
@@ -24,7 +26,9 @@ photos:
   - "[[img:photo.jpg]]"
 ```
 
-別のVaultへのリンクには、小さな ↗ が付きます。マウスポインターを重ねると、行き先のVault名が表示されます。
+別のVaultへのリンクには、小さな ↗ が付きます。マウスポインターを重ねると、行き先のVault名が表示されます。上のノートで `img:lake-morning.jpg` をクリックすると、`image-vault` でその画像が開きます。
+
+![リンクをクリックした後、image-vaultにlake-morning.jpgが表示されている。](images/image-vault.png)
 
 ## インストール
 

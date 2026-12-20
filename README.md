@@ -6,6 +6,8 @@ Click a WikiLink with a prefix, such as `[[img:photo.jpg]]`, to open the file of
 
 Ordinary WikiLinks work only inside one vault. If you click the name of a note that lives in another vault, Obsidian creates an empty note in the current one. With this plugin you can keep separate vaults for images, work or reference material and still move between them with short links.
 
+![A note in main-vault. Links to files in another vault, in the properties and in the text, are marked with a small arrow.](images/main-vault-en.png)
+
 ## Examples
 
 Suppose you write notes in `main-vault` and keep photos in `image-vault`. Once the prefix `img` is assigned to `image-vault`, links behave as follows.
@@ -24,7 +26,9 @@ photos:
   - "[[img:photo.jpg]]"
 ```
 
-Links to another vault are marked with a small ↗. Hover over one to see the name of the destination vault.
+Links to another vault are marked with a small ↗. Hover over one to see the name of the destination vault. Clicking `img:lake-morning.jpg` in the note above opens the picture in `image-vault`.
+
+![image-vault showing lake-morning.jpg after the link was clicked.](images/image-vault.png)
 
 ## Installation
 
