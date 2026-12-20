@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-21
 
-### 0.3.0 (in preparation)
+First public release. It also contains the changes prepared as 0.2.0, which was never released on its own.
 
 - **Breaking change.** Write cross-vault links as `[[prefix:name]]`. If you used `routes`, rewrite your settings as `{ "prefixes": [{ "prefix": "img", "vault": "image-vault" }] }` or use **Add prefix** in the settings tab. Old settings are ignored and there is no automatic migration.
 - Update existing links such as `[[photo.jpg]]` to `[[img:photo.jpg]]` by hand. Plain names and unknown prefixes now stay with Obsidian, including *Create file* and Shift+Enter in the quick switcher. Prefixes work for any file name and match regardless of case.
@@ -13,7 +13,7 @@
 - Prepared for Obsidian's community plugin directory: the description no longer contains link syntax, and two findings of the official lint rules in `main.js` are fixed without changing behavior.
 - Release files now come with a signed build attestation, so you can check that they were built from this repository (`gh attestation verify main.js --repo tuckn/obsidian-cross-vault-links`).
 
-### 0.2.0 (in preparation)
+## 0.2.0 - not released
 
 - Moved the plugin into this repository as its source of truth. It was written on 2026-12-17 as `tkn-cross-vault-links` and lived only inside the author's vaults; the two installed copies had no common origin to update from.
 - Renamed the plugin id from `tkn-cross-vault-links` to `cross-vault-links` and the display name from "Tkn Cross-Vault Links" to "Cross-Vault Links". Existing installs keep working under the old folder name; to switch, install the new id and remove the old folder.
