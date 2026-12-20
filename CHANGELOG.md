@@ -9,6 +9,8 @@
 - Whitespace and reserved characters (`: # ^ | [ ] / \`) are removed from prefixes when settings are loaded or edited.
 - Added a ↗ marker, normal link color and a vault name on hover in Reading view, in note and sidebar properties, and experimentally in Live Preview. Manual installs now need `styles.css`, included in the release assets.
 - Rewrote the README for first-time users: it now opens with examples, explains what BRAT is, and has a section for links that do not open. Added a Japanese version, `README_ja.md`. The steps for moving from the old settings are only in this changelog.
+- Prepared for Obsidian's community plugin directory: the description no longer contains link syntax, and two findings of the official lint rules in `main.js` are fixed without changing behavior.
+- Release files now come with a signed build attestation, so you can check that they were built from this repository (`gh attestation verify main.js --repo tuckn/obsidian-cross-vault-links`).
 
 ### 0.2.0 (in preparation)
 

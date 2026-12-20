@@ -3,7 +3,7 @@
 const { Plugin, PluginSettingTab, Setting, getLinkpath, editorLivePreviewField, editorInfoField } = require("obsidian");
 
 function cleanPrefix(value) {
-  return typeof value === "string" ? value.replace(/[\s:#^|\[\]\/\\]/g, "").normalize("NFC") : "";
+  return typeof value === "string" ? value.replace(/[\s:#^|[\]/\\]/g, "").normalize("NFC") : "";
 }
 
 function loadPrefixes(rows) {
@@ -267,12 +267,12 @@ class CrossVaultLinks extends Plugin {
       console.warn("Cross-Vault Links: Live Preview decoration unavailable", error);
     }
 
-    const plugin = this;
+    const redirect = (...args) => this.redirect(...args);
     const workspace = this.app.workspace;
     const original = workspace.openLinkText;
     let isActive = true;
     const patched = function (...args) {
-      if (isActive && plugin.redirect(args[0], args[1] || "", args[2])) return Promise.resolve();
+      if (isActive && redirect(args[0], args[1] || "", args[2])) return Promise.resolve();
       return original.apply(this, args);
     };
     workspace.openLinkText = patched;

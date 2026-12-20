@@ -3,7 +3,7 @@
   "name": "Cross-Vault Links",
   "version": "0.3.0",
   "minAppVersion": "1.6.0",
-  "description": "Open WikiLinks like [[img:photo.jpg]] in the vault assigned to the prefix.",
+  "description": "Open links in another vault by adding a short prefix to a WikiLink.",
   "author": "Tuckn",
   "authorUrl": "https://github.com/tuckn",
   "isDesktopOnly": false
