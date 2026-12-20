@@ -100,14 +100,14 @@ If it still does not open, please [open an issue](https://github.com/tuckn/obsid
 node --test
 ```
 
-The tests use stubs for Obsidian and its built-in CodeMirror modules. If you change how links open or look, also check it in Obsidian. `test-vaults/` has two sample vaults, `main-vault` and `image-vault`, with made-up notes and drawn pictures. Open both folders as vaults, put `main.js`, `manifest.json` and `styles.css` from your working copy in each, and add the prefixes shown in [Getting started](#getting-started). Their `.obsidian` folders are not tracked by Git. Then check the following.
+The tests use stubs for Obsidian and its built-in CodeMirror modules. If you change how links open or look, also check it in Obsidian. `test-vaults/` has two sample vaults, `main-vault` and `image-vault`, with made-up notes and pictures drawn by a script. Open both folders as vaults, put `main.js`, `manifest.json` and `styles.css` from your working copy in each vault's `.obsidian/plugins/cross-vault-links/`, and add the prefixes shown in [Getting started](#getting-started). Their `.obsidian` folders are not tracked by Git. Then check the following.
 
 - Links with and without an alias open in both Reading view and Live Preview.
 - The ↗ stays in the right place while you edit, and the vault name appears on hover.
 - No note is created when the destination file is missing.
-- Source mode, inline code and names without a prefix behave as usual.
+- Source mode, inline code and links without a prefix behave as usual.
 
-To release, set the same version in `manifest.json`, `versions.json` and `package.json`, update [CHANGELOG.md](CHANGELOG.md), and push a tag with that version. GitHub Actions runs the tests and creates a draft release with the three plugin files.
+To release, set the same version in `manifest.json`, `versions.json` and `package.json`, update [CHANGELOG.md](CHANGELOG.md), and push a tag with that version. GitHub Actions runs the tests and creates a draft release with the three plugin files (`main.js`, `manifest.json` and `styles.css`).
 
 ## Changelog and license
 

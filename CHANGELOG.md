@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Made the Japanese README easier to read, and made both READMEs say where to put the plugin files in the sample vaults and which three files a release contains.
+
 ## 0.3.0 - 2026-12-21
 
 First public release. It also contains the changes prepared as 0.2.0, which was never released on its own.
