@@ -1,73 +1,110 @@
-# Cross-Vault Links
+# Cross-Vault Links — Open notes in another Obsidian vault with WikiLinks
 
-Open a WikiLink such as `[[img:photo.jpg]]` in another [Obsidian](https://obsidian.md) vault. You choose which vault each prefix names. An ordinary link such as `[[photo.jpg]]` keeps its usual behavior, including creating a local note if the name is new.
+【English | [日本語](README_ja.md)】
+
+Click a WikiLink with a prefix, such as `[[img:photo.jpg]]`, to open the file of that name in another [Obsidian](https://obsidian.md) vault. You decide which vault each prefix points to.
+
+Ordinary WikiLinks work only inside one vault. If you click the name of a note that lives in another vault, Obsidian creates an empty note in the current one. With this plugin you can keep separate vaults for images, work or reference material and still move between them with short links.
+
+## Examples
+
+Suppose you write notes in `main-vault` and keep photos in `image-vault`. Once the prefix `img` is assigned to `image-vault`, links behave as follows.
+
+| Link in `main-vault` | What a click does |
+| --- | --- |
+| `[[img:photo.jpg]]` | Opens `photo.jpg` in `image-vault` |
+| `[[img:photo.jpg\|Sunset]]` | Opens the same file; the link reads "Sunset" |
+| `[[img:Camera settings#Night]]` | Opens `Camera settings` in `image-vault` at the heading `Night` |
+| `[[photo.jpg]]` | Works as an ordinary Obsidian link |
+
+Links in properties work too.
+
+```yaml
+photos:
+  - "[[img:photo.jpg]]"
+```
+
+Links to another vault are marked with a small ↗. Hover over one to see the name of the destination vault.
 
 ## Installation
 
-Register both vaults in Obsidian on the device you use. Install the plugin in each vault **from which** you open cross-vault links.
+Cross-Vault Links requires Obsidian 1.6.0 or later. Install it in the vault **where you write the links**. The vault being opened needs the plugin only if you also want to link from there.
 
-### With BRAT
+The plugin is not yet listed in Obsidian's community plugins, so use one of the following methods.
 
-1. Install [BRAT](https://github.com/TfTHacker/obsidian42-brat) from the community plugins.
-2. In BRAT, add `tuckn/obsidian-cross-vault-links` as a beta plugin.
-3. Enable **Cross-Vault Links** in *Settings → Community plugins*.
+### Install manually
 
-### By hand
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/tuckn/obsidian-cross-vault-links/releases/latest).
+2. Put the three files in `<vault>/.obsidian/plugins/cross-vault-links/`.
+3. Reload Obsidian and enable **Cross-Vault Links** in **Settings → Community plugins**.
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/tuckn/obsidian-cross-vault-links/releases).
-2. Put all three files in `<vault>/.obsidian/plugins/cross-vault-links/`.
-3. Reload Obsidian and enable **Cross-Vault Links** in *Settings → Community plugins*.
+### Install with BRAT
 
-## Set up a pair of vaults
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) is a plugin by another author that installs and updates unlisted plugins from GitHub. It is convenient if you already use it or want to receive updates automatically.
 
-In *Settings → Cross-Vault Links*, select **Add prefix**. Choose a short prefix and enter the vault name shown in Obsidian’s vault switcher (usually the folder name). Use the name alone, without a path.
+1. Install and enable **BRAT** from the community plugins.
+2. In BRAT's settings, select **Add beta plugin** and enter `tuckn/obsidian-cross-vault-links`.
+3. Check that **Cross-Vault Links** is enabled in **Settings → Community plugins**.
 
-| In this vault | Prefix | Vault name | Example link | Destination |
-| --- | --- | --- | --- | --- |
-| `main-vault` | `img` | `image-vault` | `[[img:photo.jpg]]` | `photo.jpg` in `image-vault` |
-| `image-vault` | `notes` | `main-vault` | `[[notes:Project plan]]` | `Project plan` in `main-vault` |
+## Getting started
 
-The settings tab saves the first row in the main vault's `.obsidian/plugins/cross-vault-links/data.json` as follows.
+1. Open both vaults once in Obsidian on the device you are using. You are ready when both appear in the vault switcher.
+2. In **Settings → Cross-Vault Links**, select **Add prefix**.
+3. Enter a short prefix such as `img`, and the vault name shown in the vault switcher (usually the folder name). Do not enter a path.
+4. Write a link such as `[[img:photo.jpg]]` in a note and click it.
 
-```json
-{
-  "prefixes": [
-    { "prefix": "img", "vault": "image-vault" }
-  ]
-}
-```
+To link back, install the plugin in the other vault as well and add a prefix for the opposite direction.
 
-The plugin removes whitespace and the reserved characters `: # ^ | [ ] / \` from prefixes when you enter or load them. Matching ignores case, so `IMG` matches `img`. If a prefix occurs twice, the first row with a vault name wins.
+| Vault to set up | Prefix | Vault name | Example link |
+| --- | --- | --- | --- |
+| `main-vault` | `img` | `image-vault` | `[[img:photo.jpg]]` |
+| `image-vault` | `notes` | `main-vault` | `[[notes:Project plan]]` |
 
-**Upgrading to 0.3.0** — Previous settings are ignored. Recreate the mappings in the settings tab and add prefixes to existing cross-vault links before opening them. For example, change `[[photo.jpg]]` to `[[img:photo.jpg]]`. The plugin does not rewrite your notes. See the [changelog](CHANGELOG.md) for the settings change.
+## How links behave
 
-## Opening links
+- **Only links with a configured prefix go to another vault.** All other links keep Obsidian's usual behavior. `[[img:photo.jpg]]` opens the file in `image-vault` even if the current vault also has a `photo.jpg`. The one exception is a file in the current vault whose own name includes the prefix, such as `img:photo.jpg`; that file opens instead.
+- **Files are found by name.** The other vault receives only the file name and any heading (`#heading`) or block reference (`#^block`). In `[[img:archive/photo.jpg]]`, the folder `archive` is not sent. Keep file names unique within the destination vault.
+- **No note is created.** If the file does not exist, the other vault tells you so.
+- **Prefixes ignore case.** `IMG` and `img` are the same prefix. Whitespace and `: # ^ | [ ] / \` are not allowed and are removed as you type. If a prefix appears twice, the first row with a vault name is used.
+- **The ↗ means that the prefix is configured.** It does not confirm that the file exists. The mark appears in Reading view, Live Preview and properties.
 
-- Write `[[prefix:name]]`. A link that already resolves locally always opens normally. Obsidian also handles names without a configured prefix or without a target, so *Create file* and Shift+Enter in the quick switcher still work for ordinary names.
-- For a matching link, the plugin opens `obsidian://open?vault=<vault>&file=<name>`. The receiving vault looks up the file by name. For instance, `[[img:archive/photo.jpg#Details|caption]]` sends `photo.jpg#Details` and displays *caption*. Block references such as `[[notes:Plan#^next]]` work the same way. Use unique file names within the receiving vault.
-- The request opens an existing file. A missing target is reported by the receiving vault. No note is created in either vault by the cross-vault request.
-- In Reading view, Live Preview and the properties at the top of a note or in the Properties sidebar, look for a normal link color and a small ↗. Hover over the link to see the destination vault name. The marker identifies a configured prefix and cannot confirm the file exists. Property links refresh when you edit the mappings. Reopen the note if a marker in the body is stale.
+The plugin itself makes no network requests. To open a link, it passes Obsidian's standard `obsidian://open` URL to the app on your device. Settings are stored in each vault, in `.obsidian/plugins/cross-vault-links/data.json`.
+
+## If a link does not open
+
+1. In Reading view, check that the link has a ↗. If not, check that its prefix matches your settings. Reopen the note if you have just changed the settings.
+2. Check that the vault name in the settings is the same as in the vault switcher.
+3. Check that you have opened the other vault at least once on this device.
+4. Check that the other vault has a file with that name.
+
+If it still does not open, please [open an issue](https://github.com/tuckn/obsidian-cross-vault-links/issues) with your Obsidian version, your operating system and the link as you wrote it.
 
 ## Limitations
 
-- Backlinks, the graph and completion stay local. The plugin has no index of the other vault.
-- The plugin wraps only `workspace.openLinkText`. An Obsidian update that changes this method could affect opening links. On disable, the plugin restores the original method if its wrapper is still in place.
-- Live Preview styling is experimental. It uses Obsidian's CodeMirror parser to skip code examples and marks the visible label of a WikiLink. Source mode and embeds are outside its scope. A change to parser token names, editor markup or theme rules may affect the appearance. Opening links and Reading view do not require the editor decoration.
-- Nested WikiLinks inside aliases are unsupported. The Live Preview marker may point to a different vault than the one opened on click.
-- Desktop integration of 0.3.0 and mobile behavior have yet to be verified.
+- Embeds such as `![[img:photo.jpg]]` cannot show content from another vault.
+- Backlinks, the graph view and link suggestions do not cover other vaults. Renaming a file in another vault does not update links to it.
+- The ↗ does not appear in Source mode. In Live Preview it is experimental, and themes or Obsidian updates may change how it looks.
+- WikiLinks nested inside an alias are not supported.
+- Obsidian has no official way to change how links open, so the plugin wraps the internal method `workspace.openLinkText`. An Obsidian update could break it. Disabling the plugin restores the original behavior.
+- The plugin has been tried on Windows and Android, but not on macOS, Linux or iOS.
 
 ## Development
 
-`main.js` is the source. There is no build step. Run the tests with Node.js 20 or later.
+`main.js` is the source, and there is no build step. Run the tests with Node.js 20 or later.
 
-```sh
+```shell
 node --test
 ```
 
-The tests stub Obsidian and its built-in CodeMirror modules. In Obsidian, verify plain and aliased links in both views, including the hover title, marker placement when editing, and opening a missing target. Check that source mode, inline code and unprefixed names behave normally.
+The tests use stubs for Obsidian and its built-in CodeMirror modules. If you change how links open or look, also check the following in Obsidian.
 
-To release, set the same version in `manifest.json`, `versions.json` and `package.json`, update [CHANGELOG.md](CHANGELOG.md), then tag that version. The release workflow runs the tests and attaches `main.js`, `manifest.json` and `styles.css` to a draft release when the tag is pushed.
+- Links with and without an alias open in both Reading view and Live Preview.
+- The ↗ stays in the right place while you edit, and the vault name appears on hover.
+- No note is created when the destination file is missing.
+- Source mode, inline code and names without a prefix behave as usual.
 
-## License
+To release, set the same version in `manifest.json`, `versions.json` and `package.json`, update [CHANGELOG.md](CHANGELOG.md), and push a tag with that version. GitHub Actions runs the tests and creates a draft release with the three plugin files.
 
-[MIT](LICENSE)
+## Changelog and license
+
+Changes in each version are listed in [CHANGELOG.md](CHANGELOG.md). The plugin is released under the [MIT License](LICENSE).

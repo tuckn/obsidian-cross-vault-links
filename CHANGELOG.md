@@ -8,6 +8,7 @@
 - Update existing links such as `[[photo.jpg]]` to `[[img:photo.jpg]]` by hand. Plain names and unknown prefixes now stay with Obsidian, including *Create file* and Shift+Enter in the quick switcher. Prefixes work for any file name and match regardless of case.
 - Whitespace and reserved characters (`: # ^ | [ ] / \`) are removed from prefixes when settings are loaded or edited.
 - Added a ↗ marker, normal link color and a vault name on hover in Reading view, in note and sidebar properties, and experimentally in Live Preview. Manual installs now need `styles.css`, included in the release assets.
+- Rewrote the README for first-time users: it now opens with examples, explains what BRAT is, and has a section for links that do not open. Added a Japanese version, `README_ja.md`. The steps for moving from the old settings are only in this changelog.
 
 ### 0.2.0 (in preparation)
 

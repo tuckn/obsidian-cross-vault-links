@@ -8,5 +8,6 @@ Rules for anyone (people or AI agents) changing this repository.
 - Use the Markdown post processor and Obsidian's built-in CodeMirror modules for decoration. Keep `styles.css` in the release assets.
 - Run `node --test` before committing a change to `main.js`. The tests stub Obsidian and CodeMirror without starting Obsidian.
 - A release is a tag equal to the `version` in `manifest.json`, `versions.json` and `package.json`. Update `CHANGELOG.md` in the same commit as the version bump.
+- `README.md` (English) and `README_ja.md` (Japanese) say the same things. Change both in the same commit.
 - Text files are UTF-8 without BOM, with LF line endings.
 - Do not put personal paths or vault names into committed files; use generic examples such as `main-vault` and `image-vault`.
