@@ -1,7 +1,7 @@
 {
   "name": "obsidian-cross-vault-links",
-  "version": "0.2.0",
-  "description": "Obsidian plugin: open an unresolved WikiLink in another vault instead of creating an empty note.",
+  "version": "0.3.0",
+  "description": "Open WikiLinks like [[img:photo.jpg]] in the vault assigned to the prefix.",
   "private": true,
   "license": "MIT",
   "scripts": {

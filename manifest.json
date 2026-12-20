@@ -1,9 +1,9 @@
 {
   "id": "cross-vault-links",
   "name": "Cross-Vault Links",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minAppVersion": "1.6.0",
-  "description": "Open an unresolved WikiLink in another vault instead of creating an empty note.",
+  "description": "Open WikiLinks like [[img:photo.jpg]] in the vault assigned to the prefix.",
   "author": "Tuckn",
   "authorUrl": "https://github.com/tuckn",
   "isDesktopOnly": false

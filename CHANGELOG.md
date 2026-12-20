@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 0.3.0 (in preparation)
+
+- **Breaking change.** Write cross-vault links as `[[prefix:name]]`. If you used `routes`, rewrite your settings as `{ "prefixes": [{ "prefix": "img", "vault": "image-vault" }] }` or use **Add prefix** in the settings tab. Old settings are ignored and there is no automatic migration.
+- Update existing links such as `[[photo.jpg]]` to `[[img:photo.jpg]]` by hand. Plain names and unknown prefixes now stay with Obsidian, including *Create file* and Shift+Enter in the quick switcher. Prefixes work for any file name and match regardless of case.
+- Whitespace and reserved characters (`: # ^ | [ ] / \`) are removed from prefixes when settings are loaded or edited.
+- Added a ↗ marker, normal link color and a vault name on hover in Reading view and experimentally in Live Preview. Manual installs now need `styles.css`, included in the release assets.
+
 ### 0.2.0 (in preparation)
 
 - Moved the plugin into this repository as its source of truth. It was written on 2026-12-17 as `tkn-cross-vault-links` and lived only inside the author's vaults; the two installed copies had no common origin to update from.
