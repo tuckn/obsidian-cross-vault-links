@@ -6,7 +6,7 @@ Cross-Vault Linksは、`[[img:photo.jpg]]` のように接頭辞を付けたWiki
 
 Obsidianの通常のWikiLinkは、1つのVaultの中でしか使えません。別のVaultにあるノートの名前を通常のWikiLinkとして書いてクリックすると、今のVaultに空のノートができてしまいます。このプラグインを使うと、画像、仕事、資料などでVaultを分けたまま、短いリンクでVaultの間を行き来できます。
 
-![main-vaultのノート。プロパティと本文にある、別のVaultへのリンクに小さな矢印が付いている。](images/main-vault-ja.png)
+![全体の図。main-vaultで通常のリンクlake-morning.jpgをクリックすると、ファイルが別のVaultにあるため、空のノートができてしまう。接頭辞を付けたimg:lake-morning.jpgをクリックすると、image-vaultのファイルが開く。使い方は、プラグインを入れる、接頭辞とVault名を決める、接頭辞を付けてリンクを書く、の3段階。](images/overview-ja.png)
 
 ## 使用例
 
@@ -26,7 +26,11 @@ photos:
   - "[[img:photo.jpg]]"
 ```
 
-別のVaultへのリンクには、小さな ↗ が付きます。リンクにマウスポインターを重ねると、行き先のVault名が表示されます。冒頭の画像にある `main-vault` のノートで `img:lake-morning.jpg` をクリックすると、`image-vault` でその画像が開きます。
+別のVaultへのリンクには、小さな ↗ が付きます。リンクにマウスポインターを重ねると、行き先のVault名が表示されます。
+
+![main-vaultのノート。プロパティと本文にある、別のVaultへのリンクに小さな矢印が付いている。](images/main-vault-ja.png)
+
+このノートで `img:lake-morning.jpg` をクリックすると、`image-vault` でその画像が開きます。
 
 ![リンクをクリックした後、image-vaultにlake-morning.jpgが表示されている。](images/image-vault.png)
 
