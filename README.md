@@ -38,21 +38,18 @@ Clicking `img:lake-morning.jpg` in this note opens the picture in `image-vault`.
 
 Cross-Vault Links requires Obsidian 1.6.0 or later. Install it in the vault **where you write the links**. The vault being opened needs the plugin only if you also want to link from there.
 
-The plugin is not yet listed in Obsidian's community plugins, so use one of the following methods.
+1. In Obsidian, open **Settings → Community plugins** and select **Browse**. If community plugins are turned off in this vault, turn them on first.
+2. Search for **Cross-Vault Links** and select **Install**, then **Enable**.
+
+You can also start from the [plugin's page](https://community.obsidian.md/plugins/cross-vault-links) and select **Add to Obsidian**.
 
 ### Install manually
+
+Use this method if you cannot install from inside Obsidian.
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/tuckn/obsidian-cross-vault-links/releases/latest).
 2. Put the three files in `<vault>/.obsidian/plugins/cross-vault-links/`.
 3. Reload Obsidian and enable **Cross-Vault Links** in **Settings → Community plugins**.
-
-### Install with BRAT
-
-[BRAT](https://github.com/TfTHacker/obsidian42-brat) is a plugin by another author that installs and updates unlisted plugins from GitHub. It is convenient if you already use it or want to receive updates automatically.
-
-1. Install and enable **BRAT** from the community plugins.
-2. In BRAT's settings, select **Add beta plugin** and enter `tuckn/obsidian-cross-vault-links`.
-3. Check that **Cross-Vault Links** is enabled in **Settings → Community plugins**.
 
 ## Getting started
 

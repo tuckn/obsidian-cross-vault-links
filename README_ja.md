@@ -38,21 +38,18 @@ photos:
 
 Cross-Vault Linksを使うには、Obsidian 1.6.0以降が必要です。このプラグインは**リンクを書く側**のVaultにインストールしてください。開かれる側のVaultには、そのVaultからもリンクを張る場合にだけインストールが必要です。
 
-このプラグインは、Obsidianのコミュニティプラグインの一覧にはまだ載っていません。次のどちらかの方法でインストールしてください。
+1. Obsidianで**設定 → コミュニティプラグイン**を開き、**閲覧**を選びます。そのVaultでコミュニティプラグインが無効になっている場合は、先に有効にします。
+2. **Cross-Vault Links**を検索して**インストール**を選び、続けて**有効化**を選びます。
+
+[プラグインのページ](https://community.obsidian.md/plugins/cross-vault-links)を開き、**Add to Obsidian**を選ぶ方法もあります。
 
 ### 手動でインストールする
+
+Obsidianの中からインストールできない場合は、この方法を使います。
 
 1. [最新のリリース](https://github.com/tuckn/obsidian-cross-vault-links/releases/latest)から、`main.js`、`manifest.json`、`styles.css` をダウンロードします。
 2. ダウンロードした3つのファイルを `<vault>/.obsidian/plugins/cross-vault-links/` に置きます。
 3. Obsidianを再読み込みし、**設定 → コミュニティプラグイン**で**Cross-Vault Links**を有効にします。
-
-### BRATでインストールする
-
-[BRAT](https://github.com/TfTHacker/obsidian42-brat)は、コミュニティプラグインの一覧に載っていないプラグインをGitHubからインストールし、更新もできる、別の作者によるプラグインです。BRATをすでに使っている場合や、Cross-Vault Linksの更新を自動で受け取りたい場合に便利です。
-
-1. **設定 → コミュニティプラグイン**から**BRAT**をインストールし、有効にします。
-2. BRATの設定で**Beta プラグインを追加**を選び、`tuckn/obsidian-cross-vault-links` を入力します。
-3. **設定 → コミュニティプラグイン**で**Cross-Vault Links**が有効になっていることを確かめます。
 
 ## 使い始める
 

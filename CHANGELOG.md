@@ -4,6 +4,7 @@
 
 - Made the Japanese README easier to read, and made both READMEs say where to put the plugin files in the sample vaults and which three files a release contains.
 - Added an overview picture to the top of both READMEs, showing what a link with a prefix does and how to set one up. The screenshot of `main-vault` moved down to the examples.
+- The plugin is now listed in Obsidian's community plugins. Both READMEs explain how to install it from inside Obsidian, and the BRAT instructions are gone because they are no longer needed.
 
 ## 0.3.0 - 2026-12-21
 
