@@ -1,8 +1,7 @@
 .markdown-rendered a.internal-link.cross-vault-link,
 .metadata-container .internal-link.cross-vault-link,
 .markdown-source-view.mod-cm6.is-live-preview .cm-line .cross-vault-link,
-.markdown-source-view.mod-cm6.is-live-preview .cross-vault-link .cm-hmd-internal-link,
-.markdown-source-view.mod-cm6.is-live-preview .is-unresolved:has(.cross-vault-link) {
+.markdown-source-view.mod-cm6.is-live-preview .cross-vault-link .cm-hmd-internal-link {
   --link-unresolved-color: var(--link-color);
   --link-unresolved-opacity: 1;
   color: var(--link-color);
