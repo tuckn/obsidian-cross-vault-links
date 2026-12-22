@@ -1,6 +1,6 @@
 {
   "name": "obsidian-cross-vault-links",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Open links in another vault by adding a short prefix to a WikiLink.",
   "private": true,
   "license": "MIT",

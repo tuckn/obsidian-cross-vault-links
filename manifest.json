@@ -1,7 +1,7 @@
 {
   "id": "cross-vault-links",
   "name": "Cross-Vault Links",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "minAppVersion": "1.6.0",
   "description": "Open links in another vault by adding a short prefix to a WikiLink.",
   "author": "Tuckn",
